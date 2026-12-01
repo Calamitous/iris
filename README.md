@@ -164,6 +164,8 @@ Iris will allow you to type in your message in the editor you have defined in yo
 
 If you post an empty message, the system will discard it.
 
+If your editor exits with an error (for example, `:cq` in vim), the message will be discarded, even if you saved it first.
+
 ```
 jimmy_foo@ctrl-c.club~> compose
 Writing a new topic.
@@ -192,6 +194,8 @@ Replies are responses to a specific topic -- they only appear when displaying th
 Iris will allow you to type in your message in the editor you have defined in your shell with the `$EDITOR` environment variable.
 
 If you post an empty message, the system will discard it.
+
+If your editor exits with an error (for example, `:cq` in vim), the message will be discarded, even if you saved it first.
 
 ```
 jennie_minnie@ctrl-c.club~> reply 3
@@ -232,6 +236,8 @@ The message or topic ID can be found in square brackets in the informational tex
 Iris will allow you to type in your message in the editor you have defined in your shell with the `$EDITOR` environment variable.
 
 If you post an empty message, the system will discard it and the edit will be ignored.
+
+If your editor exits with an error (for example, `:cq` in vim), the edit will be ignored, even if you saved it first.
 
 After an edit, a status flag will appear on the message, letting others know the content of the message has been changed.
 

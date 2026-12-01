@@ -267,6 +267,53 @@ describe Interface do
   describe 'creation' do; end
 
   describe '#reset_display' do; end
+
+  # Interface#initialize starts the readline loop, so skip it.
+  let(:interface) { Interface.allocate }
+
+  describe '#external_editor' do
+    it 'returns the saved text when the editor exits successfully' do
+      interface.expects(:system).with(regexp_matches(/\Afoo\/bar /)).returns(true)
+      _(interface.external_editor('Some text')).must_equal 'Some text'
+    end
+
+    it 'returns nil when the editor exits with a non-zero status' do
+      interface.expects(:system).returns(false)
+      assert_nil interface.external_editor('Some text')
+    end
+
+    it 'returns nil when the editor could not be run' do
+      interface.expects(:system).returns(nil)
+      assert_nil interface.external_editor('Some text')
+    end
+  end
+
+  describe 'when the editor exits with an error' do
+    before do
+      Corpus.load
+      Display.stubs(:say)
+      interface.stubs(:external_editor).returns(nil)
+    end
+
+    it 'does not save a new topic' do
+      Message.any_instance.expects(:save!).never
+      Display.expects(:say).with('{riv Editor exited with an error, discarding...}')
+      interface.compose
+    end
+
+    it 'does not save a reply' do
+      Message.any_instance.expects(:save!).never
+      Display.expects(:say).with('{riv Editor exited with an error, discarding...}')
+      interface.reply('1')
+    end
+
+    it 'does not edit the message' do
+      Message.expects(:edit).never
+      Display.expects(:say).with('Editor exited with an error, not updating...')
+      interface.edit('1')
+    end
+  end
+
   describe '#reply' do; end
   describe '#show_topic' do; end
   describe '#quit' do; end

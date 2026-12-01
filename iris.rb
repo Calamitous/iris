@@ -713,7 +713,9 @@ class Interface
 
     message_text = external_editor()
 
-    if message_text.length <= 1
+    if message_text.nil?
+      Display.say '{riv Editor exited with an error, discarding...}'
+    elsif message_text.length <= 1
       Display.say '{riv Empty message, discarding...}'
     else
       Message.new(message_text).save!
@@ -756,7 +758,9 @@ class Interface
 
     message_text = external_editor()
 
-    if message_text.length <= 1
+    if message_text.nil?
+      Display.say '{riv Editor exited with an error, discarding...}'
+    elsif message_text.length <= 1
       Display.say '{riv Empty message, discarding...}'
     else
       Message.new(message_text, reply_topic).save!
@@ -792,7 +796,9 @@ class Interface
 
     message_text = external_editor(message.message)
 
-    if message_text.length <= 1
+    if message_text.nil?
+      Display.say 'Editor exited with an error, not updating...'
+    elsif message_text.length <= 1
       Display.say 'Empty message, not updating...'
     elsif message_text == message.message
       Display.say 'No change made, not updating...'
@@ -854,6 +860,9 @@ class Interface
     end
   end
 
+  # Returns the text saved in the editor, or nil if the editor could not be run
+  # or exited with an error (e.g. `:cq` in vim), so the caller can abort like
+  # git does.
   def external_editor(preload_text = nil)
     tf = Tempfile.new('iris')
 
@@ -864,11 +873,12 @@ class Interface
 
     raise "No `$EDITOR` environment variable set!" unless Config::ENV_EDITOR
 
-    system("#{Config::ENV_EDITOR} #{tf.path}")
+    editor_succeeded = system("#{Config::ENV_EDITOR} #{tf.path}")
     tf.rewind
     message_text = tf.read
     tf.unlink
 
+    return nil unless editor_succeeded
     message_text
   end
 
