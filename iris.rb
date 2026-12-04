@@ -50,7 +50,7 @@ class Config
   end
 
   def self.find_files
-    (`ls /home/**/.iris.messages`).split("\n")
+    (`ls /home/**/.iris.messages 2>/dev/null`).split("\n")
   end
 
   def self.messagefile_filename
@@ -946,6 +946,12 @@ class Interface
 
   def topics
     Display.say
+
+    if Corpus.topics.size == 0
+      Display.say "{gvi No topics found.  Type 'compose' to start the first one!}"
+      return
+    end
+
     Display.say Display.topic_header
     # TODO: Paginate here
     Corpus.topics.each_with_index do |topic, index|
