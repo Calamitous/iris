@@ -81,7 +81,7 @@ describe Config do
   describe '.find_files' do
     it 'looks up all the Iris message files on the system' do
       # I am so sorry about this `expects` clause
-      Config.expects(:`).with('ls /home/**/.iris.messages').returns('')
+      Config.expects(:`).with('ls /home/**/.iris.messages 2>/dev/null').returns('')
       Config.find_files
     end
 
@@ -272,7 +272,31 @@ describe Interface do
   describe '#quit' do; end
   describe '.start' do; end
   describe '#compose' do; end
-  describe '#topics' do; end
+  describe '#topics' do
+    # Interface#initialize starts the readline loop, so skip it.
+    let(:interface) { Interface.allocate }
+
+    before do
+      Display.stubs(:say)
+    end
+
+    it 'shows a friendly message when there are no topics' do
+      Corpus.stubs(:topics).returns([])
+      Display.expects(:say).with("{gvi No topics found.  Type 'compose' to start the first one!}")
+      Display.expects(:topic_header).never
+      interface.topics
+    end
+
+    it 'lists the topics when there are some' do
+      topic = mock
+      topic.expects(:to_topic_line).with(1).returns('topic line')
+      Corpus.stubs(:topics).returns([topic])
+      Display.stubs(:topic_header).returns('header')
+      Display.expects(:say).with('header')
+      Display.expects(:say).with('topic line')
+      interface.topics
+    end
+  end
   describe '#help' do; end
   describe '#freshen' do; end
   describe '#readline (maybe?)' do; end
